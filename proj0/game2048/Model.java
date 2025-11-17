@@ -106,19 +106,73 @@ public class Model extends Observable {
      *    value, then the leading two tiles in the direction of motion merge,
      *    and the trailing tile does not.
      * */
+    //1.process each column
     public boolean tilt(Side side) {
         boolean changed;
         changed = false;
 
-        // TODO: Modify this.board (and perhaps this.score) to account
+        board.setViewingPerspective(side);
+        boolean[][] merged = new boolean[board.size()][board.size()];
+        //process each Column
+        for (int col = 0; col < board.size(); col++) {
+            //whether or not this column changed
+            boolean columnChanged = processColumn(col, merged);
+            if (columnChanged) {
+                changed = true;
+            }
+        }
         // for the tilt to the Side SIDE. If the board changed, set the
         // changed local variable to true.
+        board.setViewingPerspective(side.NORTH);
 
         checkGameOver();
         if (changed) {
             setChanged();
+            notifyObservers();
         }
         return changed;
+    }
+
+    //2.process singal column private boolean processColumn
+    private boolean processColumn(int col, boolean[][] merged) {
+       boolean columnChanged = false;
+       int size = board.size();
+
+       for (int row = size - 1; row >= 0; row--) {
+           Tile currentTile = board.tile(col, row);
+           if (currentTile != null) {
+               int targetRow = findtargetRow(col, row, merged);
+               //
+               if (targetRow != row) {
+                   if(board.move(col, targetRow, currentTile)){
+                       score +=currentTile.value() * 2;
+                       merged[col][targetRow] = true;
+                   };
+                   columnChanged = true;
+               }
+           }
+       }
+        return columnChanged;
+    }
+
+    //3.private int findtargetRow
+    private int findtargetRow(int col, int currentRow, boolean[][] merged) {
+        int size = board.size();
+        int targetRow = currentRow;
+        for (int row = currentRow + 1; row < size; row++) {
+            Tile targetTile = board.tile(col, row);
+
+            if (targetTile == null) {
+                targetRow = row;
+            }else if(targetTile.value() == board.tile(col, currentRow).value()) {
+                if(!merged[col][row]) {
+                    targetRow = row;
+                }
+            }else{
+                break;
+            }
+        }
+        return targetRow;
     }
 
     /** Checks if the game is over and sets the gameOver variable
