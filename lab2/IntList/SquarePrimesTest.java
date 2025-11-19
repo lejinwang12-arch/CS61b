@@ -17,4 +17,23 @@ public class SquarePrimesTest {
         assertEquals("14 -> 15 -> 16 -> 289 -> 18", lst.toString());
         assertTrue(changed);
     }
+
+    @Test
+    public void testSquarePrimesSimple2() {
+        IntList lst = IntList.of(14, 23, 16, 2, 18);
+        boolean changed = IntListExercises.squarePrimes(lst);
+        assertEquals("14 -> 529 -> 16 -> 4 -> 18", lst.toString());
+        assertTrue(changed);
+    }
+
+    @Test
+    public void testSquarePrimesSimple3() {
+        IntList lst = IntList.of(14, 4, 16, 2, 18);
+        boolean changed = IntListExercises.squarePrimes(lst);
+        assertEquals("14 -> 4 -> 16 -> 4 -> 18", lst.toString());
+        assertTrue(changed);
+    }
 }
+
+
+
